@@ -7,6 +7,7 @@ use arboard::Clipboard;
 const DIR_NAME: &str = "[DIR_NAME]";
 const FILE_NAME: &str = "[FILE_NAME]";
 const DEFAULT_VALUE: &str = concatcp!(DIR_NAME, "\n", FILE_NAME);
+const DEFAULT_PATH: &str = "path-config.txt";
 
 fn format_text(directory_name:&str,file_name:&str,format:&str) -> String{
     format.replace(DIR_NAME,directory_name).replace(FILE_NAME,file_name)
@@ -26,7 +27,7 @@ fn main(){
     };
 
     let current_dir = current_path.parent().unwrap();
-    let config_path = current_dir.join("path-config.txt");
+    let config_path = current_dir.join(DEFAULT_PATH);
     let config = match fs::read_to_string(config_path){
         Ok(config) => config,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound=>{
