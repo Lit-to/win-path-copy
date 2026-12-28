@@ -8,13 +8,8 @@
             "name": "Debug executable 'win-path-copy'",
             "type": "lldb",
             "request": "launch",
-            "cargo": {
-                "args": [
-                    "run",
-                    "--bin=win-path-copy"
-                ]
-            },
-            "args": []
+            "program":"${workspaceFolder}/target/debug/win-path-copy.exe",
+            "preLaunchTask": "CargoBuild"
         },
         {
             "name": "Debug unit tests in executable 'win-path-copy'",
