@@ -9,6 +9,7 @@ const DIR_NAME: &str = "[DIR_NAME]";
 const FILE_NAME: &str = "[FILE_NAME]";
 const DEFAULT_VALUE: &str = concatcp!(DIR_NAME, "\n", FILE_NAME);
 const DEFAULT_PATH: &str = "path-config.txt";
+const APP_TITLE: &str = "パスをコピー";
 
 fn format_text(directory_name:&str,file_name:&str,format:&str) -> String{
     format.replace(DIR_NAME,directory_name).replace(FILE_NAME,file_name)
@@ -18,6 +19,9 @@ fn copy_text(text: &str) -> Result<(), Box<dyn std::error::Error>> {
     let mut clipboard = Clipboard::new()?;
     clipboard.set_text(text)?;
     Ok(())
+}
+
+fn notice(message: &str) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn main(){
@@ -53,9 +57,13 @@ fn main(){
         .unwrap_or("");
 
     let completed_text = format_text(directory_name,file_name,&config);
+    match notice(&completed_text) {
+        Ok(())=>{}
+        Err(_)=>return,
+    };
     match copy_text(&completed_text) {
         Ok(()) => {}
-        Err(_)=>{return;}
+        Err(_)=>return,
     };
 }
 

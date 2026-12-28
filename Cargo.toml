@@ -6,7 +6,7 @@ edition = "2024"
 [dependencies]
 arboard = "3.7.0"
 const_format = "0.2"
-oshirase = "0.1.0"
+win_msgbox_timeout = "1.2.1"
 
 [build-dependencies]
 winres = "0.1.12"
