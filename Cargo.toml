@@ -6,3 +6,6 @@ edition = "2024"
 [dependencies]
 arboard = "3.7.0"
 const_format = "0.2"
+
+[build-dependencies]
+winres = "0.1.12"

@@ -1,3 +1,4 @@
+#![windows_subsystem = "windows"] // ウィンドウ非表示
 use std::env;
 use std::fs;
 use std::path::PathBuf;
@@ -19,7 +20,6 @@ fn copy_text(text: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-#![windows_subsystem = "windows"] // ウィンドウ非表示
 fn main(){
     // config確認
     let current_path = match env::current_exe(){
