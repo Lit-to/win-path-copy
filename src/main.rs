@@ -28,37 +28,22 @@ fn notice(message: &str,notifier: &Notifier) -> Result<(), Box<dyn std::error::E
     Ok(())
 }
 
-fn main(){
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     // config確認
-    let current_path = match env::current_exe(){
-        Ok(path)=>path,
-        Err(_)=>{return;}
-    };
-    let notifier = match Notifier::builder(
+    let current_path = env::current_exe()?;
+    let notifier = Notifier::builder(
         APP_ID,
         APP_TITLE
-    ).register() {
-        Ok(notifier) => notifier,
-        Err(error) => {
-            eprintln!("通知初期化失敗: {error}");
-            return;
-        }
-    };
+    ).register()?;
 
     let current_dir = current_path.parent().unwrap();
     let config_path = current_dir.join(DEFAULT_PATH);
-    let config = match fs::read_to_string(config_path){
-        Ok(config) => config,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound=>{
-            String::from(DEFAULT_VALUE)
-        }
-        Err(_) => {return;}
-    };
+    let config = fs::read_to_string(config_path)?;
 
 
     let paths:Vec<_> = env::args_os().skip(1).map(PathBuf::from).collect::<Vec<_>>();
     if paths.is_empty(){
-        return;
+        return Ok(());
     }
     let directory_name = paths[0]
         .parent()
@@ -71,14 +56,9 @@ fn main(){
         .unwrap_or("");
 
     let completed_text = format_text(directory_name,file_name,&config);
-    match notice(&completed_text,&notifier) {
-        Ok(())=>{}
-        Err(_)=>{return;}
-    };
-    match copy_text(&completed_text) {
-        Ok(()) => {}
-        Err(_)=>return,
-    };
+    notice(&completed_text,&notifier)?;
+    copy_text(&completed_text)?;
+    Ok(())
 }
 
 
