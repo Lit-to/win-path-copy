@@ -4,12 +4,14 @@ use std::fs;
 use std::path::PathBuf;
 use const_format::concatcp;
 use arboard::Clipboard;
+use oshirase::{Notifier, Toast};
 
 const DIR_NAME: &str = "[DIR_NAME]";
 const FILE_NAME: &str = "[FILE_NAME]";
 const DEFAULT_VALUE: &str = concatcp!(DIR_NAME, "\n", FILE_NAME);
 const DEFAULT_PATH: &str = "path-config.txt";
 const APP_TITLE: &str = "パスをコピー";
+const APP_ID: &str = "win-path-copy";
 
 fn format_text(directory_name:&str,file_name:&str,format:&str) -> String{
     format.replace(DIR_NAME,directory_name).replace(FILE_NAME,file_name)
@@ -21,7 +23,9 @@ fn copy_text(text: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn notice(message: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn notice(message: &str,notifier: &Notifier) -> Result<(), Box<dyn std::error::Error>> {
+    notifier.show(&Toast::new(APP_TITLE).body(message))?;
+    Ok(())
 }
 
 fn main(){
@@ -29,6 +33,16 @@ fn main(){
     let current_path = match env::current_exe(){
         Ok(path)=>path,
         Err(_)=>{return;}
+    };
+    let notifier = match Notifier::builder(
+        APP_ID,
+        APP_TITLE
+    ).register() {
+        Ok(notifier) => notifier,
+        Err(error) => {
+            eprintln!("通知初期化失敗: {error}");
+            return;
+        }
     };
 
     let current_dir = current_path.parent().unwrap();
@@ -57,9 +71,9 @@ fn main(){
         .unwrap_or("");
 
     let completed_text = format_text(directory_name,file_name,&config);
-    match notice(&completed_text) {
+    match notice(&completed_text,&notifier) {
         Ok(())=>{}
-        Err(_)=>return,
+        Err(_)=>{return;}
     };
     match copy_text(&completed_text) {
         Ok(()) => {}
