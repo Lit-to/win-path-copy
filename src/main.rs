@@ -11,6 +11,11 @@ struct ConfigKeys {
     separator: &'static str,
     is_available_notification: &'static str,
 }
+struct FilePath{
+    directory_name:String,
+    file_name:String,
+}
+
 const CONFIG_KEYS: ConfigKeys = ConfigKeys {
     separator: "separator_string",
     is_available_notification: "is_available_notification",
@@ -41,7 +46,8 @@ fn copy_text(text: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn notice(message: &str,notifier: &Notifier) -> Result<(), Box<dyn std::error::Error>> {
+fn notice(message: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let notifier = Notifier::builder(APP_ID,APP_TITLE).register()?;
     notifier.show(&Toast::new(APP_TITLE).body(message))?;
     Ok(())
 }
@@ -78,7 +84,22 @@ fn fetch_message_format()->Result<String,std::io::Error>{
     let current_path = env::current_exe()?;
     let current_dir = current_path.parent().unwrap();
     let message_path = current_dir.join(MESSAGE_PATH);
-    fs::read_to_string(message_path)
+    Ok(match fs::read_to_string(message_path){
+        Ok(ret_val) => ret_val,
+        Err(_)=>DEFAULT_MESSAGE_FORMAT.to_string()
+    })
+}
+
+fn fetch_path(paths:Vec<PathBuf>)->FilePath{
+    let directory_name = paths[0]
+        .parent()
+        .and_then(|p| p.to_str())
+        .unwrap_or("");
+    let file_name = paths[0]
+        .file_name()
+        .and_then(|p| p.to_str())
+        .unwrap_or("");
+    FilePath { directory_name:directory_name.to_string(), file_name:file_name.to_string() }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -86,25 +107,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if paths.is_empty(){
         return Ok(());
     }
-
-    
-    // message_format確認
+    // 設定関連のファイル読み込み
     let message_format = fetch_message_format()?;
     let config = fetch_config()?;
-    let notifier = Notifier::builder(APP_ID,APP_TITLE).register()?;
 
-    let directory_name = paths[0]
-        .parent()
-        .and_then(|p| p.to_str())
-        .unwrap_or("");
+    // パス情報の取得
+    let file_path = fetch_path(paths);
 
-    let file_name = paths[0]
-        .file_name()
-        .and_then(|p| p.to_str())
-        .unwrap_or("");
+    // パス情報のフォーマット
+    let mut completed_text = format_text(&file_path.directory_name.to_string(),&file_path.file_name.to_string(),&message_format);
+    completed_text = completed_text.replace("/", &config.separator);
+    
+    //Windows通知呼び出し
+    if config.is_available_notification{
+        notice(&completed_text)?;
+    }
 
-    let completed_text = format_text(directory_name,file_name,&message_format);
-    notice(&completed_text,&notifier)?;
+    //クリップボードへのコピー
     copy_text(&completed_text)?;
     Ok(())
 }

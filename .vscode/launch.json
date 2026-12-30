@@ -9,6 +9,7 @@
             "type": "lldb",
             "request": "launch",
             "program":"${workspaceFolder}/target/debug/win-path-copy.exe",
+            "args": ["./win-path-copy/README.md"],
             "preLaunchTask": "CargoBuild"
         },
         {
@@ -18,7 +19,8 @@
             "cargo": {
                 "args": [
                     "test",
-                    "--bin=win-path-copy"
+                    "--bin=win-path-copy",
+                    "E:/repos/win-path-copy/README.md"
                 ]
             }
         }
