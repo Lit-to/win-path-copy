@@ -36,7 +36,7 @@ struct Config{
     is_available_notification: bool,
 }
 
-fn format_text(directory_name:&str,file_name:&str,format:&str) -> String{
+fn place_text(directory_name:&str,file_name:&str,format:&str) -> String{
     format.replace(DIR_NAME,directory_name).replace(FILE_NAME,file_name)
 }
 
@@ -115,12 +115,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let file_path = fetch_path(paths);
 
     // パス情報のフォーマット
-    let mut completed_text = format_text(&file_path.directory_name.to_string(),&file_path.file_name.to_string(),&message_format);
+    let mut completed_text = place_text(&file_path.directory_name.to_string(),&file_path.file_name.to_string(),&message_format);
     completed_text = completed_text.replace("\\", &config.separator);
     
     //Windows通知呼び出し
     if config.is_available_notification{
-        notice(&completed_text)?;
+        notice(&completed_text)?
     }
 
     //クリップボードへのコピー
