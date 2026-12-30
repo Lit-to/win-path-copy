@@ -27,7 +27,7 @@ const FILE_NAME: &str = "[FILE_NAME]";
 const DEFAULT_MESSAGE_FORMAT: &str = concatcp!(DIR_NAME, "\n", FILE_NAME);
 const DEFAULT_CONFIG: &str = include_str!("../config/default_config.json");
 const MESSAGE_PATH: &str = "message.txt";
-const CONFIG_PATH: &str = "config.txt";
+const CONFIG_PATH: &str = "config.json";
 const APP_TITLE: &str = "パスをコピー";
 const APP_ID: &str = "win-path-copy";
 

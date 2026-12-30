@@ -7,7 +7,7 @@
             "type": "shell",
             "command": "cargo",
             "args": [
-                "build",
+                "run",
                 "--bin=win-path-copy"
             ],
             "options": {
