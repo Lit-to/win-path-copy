@@ -116,7 +116,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // パス情報のフォーマット
     let mut completed_text = format_text(&file_path.directory_name.to_string(),&file_path.file_name.to_string(),&message_format);
-    completed_text = completed_text.replace("/", &config.separator);
+    completed_text = completed_text.replace("\\", &config.separator);
     
     //Windows通知呼び出し
     if config.is_available_notification{
